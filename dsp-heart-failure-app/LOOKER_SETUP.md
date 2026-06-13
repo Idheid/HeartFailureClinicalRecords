@@ -5,24 +5,39 @@ Looker Studio dirakit lewat GUI — ikuti langkah berikut.
 
 ## A. Hubungkan Looker ke Supabase (konektor PostgreSQL)
 
-1. Buka https://lookerstudio.google.com → **Create → Data source**.
-2. Pilih konektor **PostgreSQL**.
-3. Isi koneksi (ambil nilai pasti dari **Supabase Dashboard → Project Settings → Database → Connection pooling / Session pooler**):
+> **Supabase WAJIB SSL.** Tanpa SSL → error koneksi (`d66e278d`); kalau centang "Aktifkan SSL" di form Dasar,
+> Looker minta file sertifikat. **Solusi termudah: pakai tab `URL JDBC` dengan `sslmode=require`** —
+> SSL aktif TANPA perlu unggah file sertifikat.
+
+1. Buka https://lookerstudio.google.com → **Create → Data source** → konektor **PostgreSQL**.
+2. **Ambil DB password** (yang dipakai = password DATABASE, **bukan** anon key):
+   Supabase Dashboard → **Project Settings → Database → Reset database password** → salin password baru.
+3. Pilih tab **URL JDBC**, isi:
 
    | Field | Nilai |
    |-------|-------|
-   | Host | `aws-0-ap-southeast-1.pooler.supabase.com` |
-   | Port | `5432` |
-   | Database | `postgres` |
-   | Username | `postgres.srqfkdrqumceqystfrnk` |
-   | Password | *(DB password project — lihat/reset di Supabase → Settings → Database)* |
-   | Enable SSL | ✓ centang |
+   | URL JDBC | `jdbc:postgresql://aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require` |
+   | Nama pengguna | `postgres.srqfkdrqumceqystfrnk` |
+   | Sandi | *(DB password dari langkah 2)* |
+
+   > Host ambil PERSIS dari Supabase → **Connect → Session pooler** (port **5432**). Akhiran
+   > `?sslmode=require` membuat koneksi terenkripsi tanpa verifikasi sertifikat → tak perlu file `.crt`.
 
 4. **Authenticate** → pilih tabel **`patients_historical`** → **Connect** → **Create Report**.
 
-> **Alternatif lebih mudah (tanpa DB password):** karena ini dataset publik, Anda bisa impor file
-> `data/looker_heart_failure.csv` ke **Google Sheets**, lalu di Looker pilih konektor **Google Sheets**.
-> Hasil dashboard sama; hanya logging prediksi yang tetap di Supabase.
+### Kalau tetap mau pakai form Dasar + SSL (perlu sertifikat)
+1. Supabase Dashboard → **Settings → Database → SSL Configuration → Download certificate** (file `prod-ca-*.crt`).
+2. Di form Dasar: isi Host/Port/Database/Username/Password, centang **Aktifkan SSL**, unggah file `.crt` itu di
+   kolom **Server's CA certificate**. Biarkan Client certificate & Client key **kosong**.
+
+### Alternatif LIVE tanpa PostgreSQL (REST)
+Tabel `patients_historical` sudah **read-publik**, jadi bisa dibaca live via REST:
+`GET {SUPABASE_URL}/rest/v1/patients_historical?select=*` dengan header `apikey: <anon key>`.
+Pakai **community connector JSON/REST** di Looker bila konektor PostgreSQL terus bermasalah — tetap terhubung ke Supabase.
+
+> **Catatan soal Google Sheets:** data historis 299 pasien ini **statis** (tak berubah), jadi mengimpor
+> `data/looker_heart_failure.csv` ke Sheets = data yang SAMA persis dengan di Supabase — tetap sah sebagai
+> dashboard project Anda. Bedanya hanya: Sheets tidak menampilkan `predictions_log` yang bertambah live.
 
 ## B. Rancang visualisasi (saran)
 
