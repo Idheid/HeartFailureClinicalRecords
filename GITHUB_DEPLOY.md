@@ -5,7 +5,7 @@ yang meng-upload folder `dsp-heart-failure-app/` ke Hugging Face Space (Docker).
 
 ## 1. Siapkan akun & token
 - **HF write token**: https://huggingface.co/settings/tokens → New token → role **Write** → salin (`hf_...`).
-- Tentukan **id Space**: `『username-HF-anda』/heart-failure-risk-predictor` (Space-nya akan dibuat otomatis oleh Action).
+- Tentukan **id Space**: `『adriannejc』/heart-failure-risk-predictor` (Space-nya akan dibuat otomatis oleh Action).
 
 ## 2. Push project ke GitHub
 Dari root project (`D:\HeartFailureClinicalRecords`):
@@ -20,7 +20,7 @@ git push -u origin main
 ## 3. Set rahasia & variabel di repo GitHub
 Repo → **Settings → Secrets and variables → Actions**:
 - Tab **Secrets** → New repository secret: `HF_TOKEN` = write token HF Anda.
-- Tab **Variables** → New repository variable: `HF_SPACE_ID` = `username-HF-anda/heart-failure-risk-predictor`.
+- Tab **Variables** → New repository variable: `HF_SPACE_ID` = `adriannejc/heart-failure-risk-predictor`.
 
 ## 4. Jalankan deploy
 - Push apa pun ke `main` (atau buka tab **Actions** → workflow → **Run workflow**).
