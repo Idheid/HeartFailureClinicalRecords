@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Prediksi - HF Risk Predictor{% endblock %}
 {% block content %}
-<h1>🩺 Prediksi Risiko Mortalitas</h1>
+<h1>Prediksi Risiko Mortalitas</h1>
 <p class="lead">Masukkan parameter klinis pasien. Semua field wajib diisi.</p>
 
 {% if error %}<div class="notice error">⚠️ {{ error }}</div>{% endif %}
@@ -33,34 +33,101 @@
 </form>
 
 {% if result %}
-<section class="result {{ 'high' if result.label else 'low' }}">
-  <div class="result-head">
-    <span class="badge {{ 'badge-high' if result.label else 'badge-low' }}">{{ result.label_text }}</span>
-    {% if logged %}<span class="logged">✓ tersimpan</span>{% endif %}
-  </div>
-
-  <p class="proba">Probabilitas risiko meninggal:
-     <strong>{{ result.proba_pct }}%</strong>
-     <span class="thr">(ambang keputusan {{ result.threshold_pct }}%)</span></p>
-
-  <div class="gauge">
-    <div class="gauge-bar">
-      <div class="gauge-fill" style="width: {{ result.proba_pct }}%;"></div>
-      <div class="gauge-thr" style="left: {{ result.threshold_pct }}%;" title="ambang"></div>
+<section class="result-card">
+  <div class="result-top">
+    <div class="ring">
+      <svg viewBox="0 0 120 120" width="128" height="128">
+        <circle class="ring-track" cx="60" cy="60" r="52" fill="none" stroke-width="11"/>
+        <circle class="ring-prog {{ 'high' if result.label else 'low' }}" cx="60" cy="60" r="52"
+                fill="none" stroke-width="11" stroke-linecap="round"
+                stroke-dasharray="{{ (result.proba_pct / 100 * 326.726)|round(1) }} 326.726"/>
+      </svg>
+      <div class="ring-center">
+        <span class="ring-pct">{{ result.proba_pct }}<small>%</small></span>
+        <span class="ring-cap">risiko mortalitas</span>
+      </div>
     </div>
-    <div class="gauge-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+
+    <div class="result-summary">
+      <span class="risk-pill {{ 'high' if result.label else 'low' }}">
+        {% if result.label %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+        {% else %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        {% endif %}
+        {{ result.label_text }}
+      </span>
+      <p class="result-desc">
+        Probabilitas pasien meninggal diperkirakan <strong>{{ result.proba_pct }}%</strong>,
+        {{ 'di atas' if result.label else 'di bawah' }} ambang keputusan {{ result.threshold_pct }}%.
+      </p>
+      {% if logged %}
+      <span class="saved-chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        Tersimpan ke riwayat
+      </span>
+      {% endif %}
+    </div>
   </div>
 
-  <h3>Faktor yang memengaruhi prediksi ini</h3>
-  <p class="muted">Berdasarkan koefisien model pada nilai pasien (faktor terkuat di atas).</p>
-  <ul class="contrib">
-    {% for c in result.contributions[:6] %}
-    <li class="{{ 'up' if c.effect > 0 else 'down' }}">
-      <span class="cname">{{ c.label }}</span>
-      <span class="carrow">{{ '▲ menaikkan risiko' if c.effect > 0 else '▼ menurunkan risiko' }}</span>
-    </li>
-    {% endfor %}
-  </ul>
+  {% if result.contributions %}
+  {% set maxeff = (result.contributions[0].effect | abs) or 1 %}
+  {% set norm = {
+      'serum_creatinine':         {'t': 'cont', 'unit': 'mg/dL', 'lo': 0.6,    'hi': 1.2},
+      'ejection_fraction':        {'t': 'cont', 'unit': '%',     'lo': 50,     'hi': 70},
+      'serum_sodium':             {'t': 'cont', 'unit': 'mEq/L', 'lo': 135,    'hi': 145},
+      'platelets':                {'t': 'cont', 'unit': '/µL',   'lo': 150000, 'hi': 450000},
+      'creatinine_phosphokinase': {'t': 'cont', 'unit': 'mcg/L', 'lo': 10,     'hi': 120},
+      'age':                      {'t': 'age',  'unit': 'th'},
+      'anaemia':                  {'t': 'bin',  'yes': 'ada anemia',   'no': 'tidak anemia'},
+      'high_blood_pressure':      {'t': 'bin',  'yes': 'hipertensi',   'no': 'tekanan darah normal'},
+      'diabetes':                 {'t': 'bin',  'yes': 'diabetes',     'no': 'tidak diabetes'},
+      'smoking':                  {'t': 'bin',  'yes': 'merokok',      'no': 'tidak merokok'},
+      'sex':                      {'t': 'sex'}
+  } %}
+  <div class="factors">
+    <div class="factors-head">
+      <h3>Faktor yang memengaruhi prediksi ini</h3>
+      <span class="muted">Kontribusi tiap variabel pada nilai pasien &mdash; makin panjang bar, makin kuat pengaruhnya.</span>
+    </div>
+    <ul class="factor-list">
+      {% for c in result.contributions[:6] %}
+      {% set m = norm.get(c.feature) %}
+      {% set pv = inputs.get(c.feature) if inputs else none %}
+      <li class="factor {{ 'up' if c.direction == 'naik' else 'down' }}">
+        <div class="factor-row">
+          <span class="factor-name">{{ c.label }}</span>
+          <span class="factor-bar"><span class="factor-bar-fill" style="width: {{ (((c.effect | abs) / maxeff) * 100) | round(0) | int }}%;"></span></span>
+          <span class="factor-tag">
+            {% if c.direction == 'naik' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
+            menaikkan risiko
+            {% else %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
+            menurunkan risiko
+            {% endif %}
+          </span>
+        </div>
+        {% if m and pv is not none %}
+          {% if m.t == 'cont' %}
+            {% set v = pv | float %}
+            {% set ok = (v >= m.lo and v <= m.hi) %}
+            {% set status = 'dalam batas normal' if ok else ('di atas normal' if v > m.hi else 'di bawah normal') %}
+            <p class="factor-note">Nilai pasien <strong>{{ '%g' | format(v) }} {{ m.unit }}</strong> &middot; normal {{ '%g' | format(m.lo) }}&ndash;{{ '%g' | format(m.hi) }} {{ m.unit }} <span class="st {{ 'ok' if ok else 'bad' }}">({{ status }})</span></p>
+          {% elif m.t == 'age' %}
+            <p class="factor-note">Usia pasien <strong>{{ '%g' | format(pv | float) }} {{ m.unit }}</strong> &middot;
+              {%- if (pv | float) >= 65 %} <span class="st bad">lanjut usia (&ge;65 th), risiko meningkat</span>{% else %} risiko cenderung naik seiring usia{% endif %}</p>
+          {% elif m.t == 'bin' %}
+            <p class="factor-note">Kondisi pasien: <strong>{{ m.yes if (pv | float) == 1 else m.no }}</strong></p>
+          {% elif m.t == 'sex' %}
+            <p class="factor-note">Jenis kelamin pasien: <strong>{{ 'Pria' if (pv | float) == 1 else 'Wanita' }}</strong></p>
+          {% endif %}
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
 </section>
 {% endif %}
 {% endblock %}

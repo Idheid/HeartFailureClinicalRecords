@@ -4,18 +4,39 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}HF Risk Predictor{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <nav class="nav">
-    <a class="brand" href="{{ url_for('home') }}">🫀 HF Risk Predictor</a>
-    <div class="links">
-      <a href="{{ url_for('home') }}">Home</a>
-      <a href="{{ url_for('dashboard') }}">Dashboard</a>
-      <a href="{{ url_for('predict') }}">Prediksi</a>
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <img class="brand-logo" src="{{ url_for('static', filename='logo.svg') }}" alt="">
+      <span class="brand-name">HF Predictor</span>
+    </a>
+
+    <div class="nav-menu">
+      <a class="nav-link {{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/>
+          <rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>
+        </svg>
+        Dashboard
+      </a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'predict' else '' }}" href="{{ url_for('predict') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12h4l2-5 4 10 2-5h6"/>
+        </svg>
+        Prediksi
+      </a>
+    </div>
+
+    <div class="nav-profile">
+      <span class="avatar">A</span>
+      <span class="profile-name">Adrianne</span>
     </div>
   </nav>
 
+  {% block layout %}
   <main class="container">
     {% block content %}{% endblock %}
   </main>
@@ -24,5 +45,6 @@
     <p>⚠️ <strong>Disclaimer:</strong> Alat bantu akademik (Data Science, Ilmu Komputer FMIPA Universitas Lampung).
        Bukan pengganti diagnosis atau penilaian klinis profesional.</p>
   </footer>
+  {% endblock %}
 </body>
 </html>

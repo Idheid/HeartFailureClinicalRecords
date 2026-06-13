@@ -16,10 +16,6 @@ LOOKER_EMBED_URL = os.environ.get("LOOKER_EMBED_URL", "")
 
 
 @app.route("/")
-def home():
-    return render_template("home.html")
-
-
 @app.route("/dashboard")
 def dashboard():
     return render_template("dashboard.html", looker_url=LOOKER_EMBED_URL)
