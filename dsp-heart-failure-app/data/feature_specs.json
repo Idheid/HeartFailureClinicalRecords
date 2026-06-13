@@ -1,0 +1,145 @@
+{
+  "threshold": 0.3549999999999999,
+  "features": [
+    {
+      "name": "age",
+      "label": "Usia",
+      "unit": "tahun",
+      "type": "continuous",
+      "min": 40.0,
+      "max": 95.0,
+      "median": 60.0,
+      "step": 1
+    },
+    {
+      "name": "anaemia",
+      "label": "Anemia",
+      "unit": "",
+      "type": "binary",
+      "options": [
+        {
+          "value": 1,
+          "text": "Ya"
+        },
+        {
+          "value": 0,
+          "text": "Tidak"
+        }
+      ]
+    },
+    {
+      "name": "creatinine_phosphokinase",
+      "label": "CPK / Creatinine Phosphokinase",
+      "unit": "mcg/L",
+      "type": "continuous",
+      "min": 23.0,
+      "max": 7861.0,
+      "median": 250.0,
+      "step": 1
+    },
+    {
+      "name": "diabetes",
+      "label": "Diabetes",
+      "unit": "",
+      "type": "binary",
+      "options": [
+        {
+          "value": 1,
+          "text": "Ya"
+        },
+        {
+          "value": 0,
+          "text": "Tidak"
+        }
+      ]
+    },
+    {
+      "name": "ejection_fraction",
+      "label": "Ejection Fraction",
+      "unit": "%",
+      "type": "continuous",
+      "min": 14.0,
+      "max": 80.0,
+      "median": 38.0,
+      "step": 1
+    },
+    {
+      "name": "high_blood_pressure",
+      "label": "Tekanan Darah Tinggi",
+      "unit": "",
+      "type": "binary",
+      "options": [
+        {
+          "value": 1,
+          "text": "Ya"
+        },
+        {
+          "value": 0,
+          "text": "Tidak"
+        }
+      ]
+    },
+    {
+      "name": "platelets",
+      "label": "Trombosit / Platelets",
+      "unit": "kiloplatelets/mL",
+      "type": "continuous",
+      "min": 25100.0,
+      "max": 850000.0,
+      "median": 262000.0,
+      "step": 1000
+    },
+    {
+      "name": "serum_creatinine",
+      "label": "Serum Creatinine",
+      "unit": "mg/dL",
+      "type": "continuous",
+      "min": 0.5,
+      "max": 9.4,
+      "median": 1.1,
+      "step": 0.1
+    },
+    {
+      "name": "serum_sodium",
+      "label": "Serum Sodium",
+      "unit": "mEq/L",
+      "type": "continuous",
+      "min": 113.0,
+      "max": 148.0,
+      "median": 137.0,
+      "step": 1
+    },
+    {
+      "name": "sex",
+      "label": "Jenis Kelamin",
+      "unit": "",
+      "type": "binary",
+      "options": [
+        {
+          "value": 1,
+          "text": "Laki-laki"
+        },
+        {
+          "value": 0,
+          "text": "Perempuan"
+        }
+      ]
+    },
+    {
+      "name": "smoking",
+      "label": "Merokok",
+      "unit": "",
+      "type": "binary",
+      "options": [
+        {
+          "value": 1,
+          "text": "Ya"
+        },
+        {
+          "value": 0,
+          "text": "Tidak"
+        }
+      ]
+    }
+  ]
+}

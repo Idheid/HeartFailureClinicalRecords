@@ -1,0 +1,29 @@
+{
+  "model": "LogReg [class_weight]",
+  "best_params": {
+    "C": 1.0
+  },
+  "decision_threshold": 0.3549999999999999,
+  "features": [
+    "age",
+    "anaemia",
+    "creatinine_phosphokinase",
+    "diabetes",
+    "ejection_fraction",
+    "high_blood_pressure",
+    "platelets",
+    "serum_creatinine",
+    "serum_sodium",
+    "sex",
+    "smoking"
+  ],
+  "test_metrics": {
+    "threshold": 0.355,
+    "accuracy": 0.6833333333333333,
+    "precision": 0.5,
+    "recall": 0.7894736842105263,
+    "f1": 0.6122448979591837
+  },
+  "test_roc_auc": 0.7355584082156611,
+  "random_state": 42
+}

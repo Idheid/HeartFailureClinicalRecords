@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - HF Risk Predictor{% endblock %}
+{% block content %}
+<h1>📊 Dashboard Analitik Mortalitas</h1>
+<p class="lead">Faktor-faktor yang memengaruhi kematian pasien gagal jantung, berdasarkan 299 pasien.</p>
+
+{% if looker_url %}
+<div class="iframe-wrap">
+  <iframe src="{{ looker_url }}" width="100%" height="900" frameborder="0" style="border:0;" allowfullscreen
+          sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+</div>
+{% else %}
+<div class="notice">
+  <h3>🔧 Dashboard Looker belum terhubung</h3>
+  <p>Untuk menampilkan dashboard, set environment variable <code>LOOKER_EMBED_URL</code> dengan
+     link <em>embed</em> report Google Looker Studio Anda.</p>
+  <ol>
+    <li>Buat report di Looker Studio dengan sumber data koneksi PostgreSQL ke Supabase (tabel <code>patients_historical</code>).</li>
+    <li>Rancang visualisasi (mis. tingkat kematian per kategori risiko, distribusi <em>ejection fraction</em> &amp; <em>serum creatinine</em> menurut status, dsb.).</li>
+    <li>Menu <strong>Share → Embed report</strong>, aktifkan embedding, salin URL embed.</li>
+    <li>Set <code>LOOKER_EMBED_URL</code> di Settings → Variables pada Space, lalu muat ulang halaman ini.</li>
+  </ol>
+</div>
+{% endif %}
+{% endblock %}
