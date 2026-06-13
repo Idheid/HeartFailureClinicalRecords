@@ -16,12 +16,13 @@ Looker Studio dirakit lewat GUI — ikuti langkah berikut.
 
    | Field | Nilai |
    |-------|-------|
-   | URL JDBC | `jdbc:postgresql://aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require` |
+   | URL JDBC | `jdbc:postgresql://aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require` |
    | Nama pengguna | `postgres.srqfkdrqumceqystfrnk` |
    | Sandi | *(DB password dari langkah 2)* |
 
-   > Host ambil PERSIS dari Supabase → **Connect → Session pooler** (port **5432**). Akhiran
-   > `?sslmode=require` membuat koneksi terenkripsi tanpa verifikasi sertifikat → tak perlu file `.crt`.
+   > **PENTING:** host pooler project ini = **`aws-1-ap-southeast-1`** (BUKAN `aws-0` — itu memberi error
+   > "tenant not found"). Port **5432** (session). Akhiran `?sslmode=require` = terenkripsi tanpa verifikasi
+   > sertifikat → tak perlu file `.crt`.
 
 4. **Authenticate** → pilih tabel **`patients_historical`** → **Connect** → **Create Report**.
 
